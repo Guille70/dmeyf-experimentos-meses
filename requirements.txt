@@ -1,0 +1,12 @@
+duckdb==1.5.5
+lightgbm==4.7.0
+optuna==5.0.0
+pandas==2.3.3
+numpy==2.2.5
+pyarrow==21.0.0
+pyyaml==6.0.3
+scikit-learn==1.7.2
+plotly==6.9.0
+kaleido==1.5.2
+nbformat==5.11.0
+jupyter

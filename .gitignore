@@ -1,0 +1,15 @@
+# Datasets: pesados, cada uno pone el suyo en data/
+data/
+
+# Salidas de las corridas: se regeneran al correr los experimentos
+resultados/
+
+# Material del grupo y de la catedra, no es parte de la plantilla
+archivos compartidos/
+
+# Studies de Optuna, temporales de duckdb y basura de Python/Jupyter
+*.db
+**/duckdb_tmp/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

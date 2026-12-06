@@ -1,0 +1,5 @@
+nombre: h1_ultimo_mes
+pregunta: H1 recencia. Si el drift pesa mas que el volumen, entrenar solo con el ultimo mes disponible rinde igual o mejor que 4 meses.
+meses_train: [201906]
+mes_validacion: 201908
+recencia: false

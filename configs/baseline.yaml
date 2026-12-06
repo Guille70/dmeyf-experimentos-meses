@@ -1,0 +1,5 @@
+nombre: baseline
+pregunta: Baseline de la catedra. Optuna con 201903-201906 (valida 201908); retrain 201905-201908, test 201910.
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: false

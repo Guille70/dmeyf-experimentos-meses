@@ -1,0 +1,5 @@
+nombre: h2_seis_meses
+pregunta: H2 mas historia. 6 meses en vez de 4 mejoran el AUC, aunque en Optuna 201901-201902 tengan los lags incompletos.
+meses_train: [201901, 201902, 201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: false
