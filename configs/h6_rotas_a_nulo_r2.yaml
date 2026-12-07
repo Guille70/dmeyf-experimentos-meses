@@ -1,0 +1,8 @@
+nombre: h6_rotas_a_nulo_r2
+pregunta: Replica con otra semilla de Optuna. H6 = H4 + variables rotas a NULL. Las variables que valen 0 para todos los clientes en un mes (14 en 201910) son datos que no vinieron; como NULL el modelo no las confunde con ceros reales.
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+semilla_optuna: 200003

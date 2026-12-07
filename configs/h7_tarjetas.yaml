@@ -1,0 +1,8 @@
+nombre: h7_tarjetas
+pregunta: H7 = H6 + Visa y Master combinadas (sumas de saldos, consumos y limites, ratios como saldo sobre limite, en el mes y sus lags). Mirar las dos tarjetas juntas da mas senal que cada una por separado (grupo Features Historicos).
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+fe_tarjetas: true

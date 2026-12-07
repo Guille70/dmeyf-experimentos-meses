@@ -1,0 +1,201 @@
+# Experimentos incrementales — 6/12/2026
+
+Todos los experimentos usan el mismo diseño:
+- **Optimización:** Optuna con 50 trials, entrena en 201903–201906 y mide el AUC en 201908.
+- **Test:** reentrena en 201905–201908, mide en 201910 y promedia 5 semillas.
+
+Cada paso agrega una sola cosa sobre la base vigente.
+
+**Regla de decisión** (`comparar.py`):
+- **Ganancia de zona:** para cada semilla se promedia la ganancia en los cortes de 3000 a 5000 envíos, de 250 en 250. Después se toma la mediana entre las 5 semillas.
+- **Se queda** si mejora la ganancia de zona en al menos 2M y el AUC no cae más de 0,001.
+
+## Resultados (test 201910, mediana de 5 semillas, ganancia en millones)
+
+| Experimento | Qué agrega | Ganancia zona | Ganancia @4000 | Ganancia máx | Mejor corte | AUC | Optuna (min) | Decisión |
+|---|---|---|---|---|---|---|---|---|
+| baseline | 4 meses sin pesos | 287,5 | 290,4 | 292,7 | 4126 | 0,9222 | 243 | referencia |
+| H3 | recencia k/n | 282,3 | 282,7 | 289,8 | 4382 | 0,9241 | 60 | referencia |
+| **H4** | H3 + undersampling del 10% de CONTINUA | 281,7 | 286,0 | 287,5 | 3827 | **0,9245** | **26** | base inicial (elegida por vos) |
+| H5 | H4 + peso de BAJA+1 en Optuna | 281,2 | 284,9 | 287,5 | 3724 | 0,9245 | 46 | ❌ −0,5M |
+| **H6** | H4 + variables rotas a NULL | **288,7** | 288,2 | **293,9** | 4138 | 0,9224 | 32 | ✅ +7,0M (ver aviso) |
+| H7 | H6 + features de tarjetas Visa+Master | 277,8 | 278,3 | 283,7 | 4432 | 0,9211 | 43 | ❌ −10,9M |
+| H8 | H6 + cambios relativos (delta / (\|v\|+\|lag\|)) | 281,6 | 282,7 | 289,5 | 4746 | 0,9217 | 86 | ❌ −7,1M |
+
+Ganancia de zona por semilla:
+- **H4:** 282,3 / 283,9 / 281,7 / 281,6 / 281,1
+- **H6:** 287,5 / 288,7 / 289,1 / 287,6 / 289,3. Las 5 semillas de H6 superan a la mejor de H4.
+
+## Qué hizo cada paso
+
+- **H5, peso de BAJA+1 en Optuna:** el peso se samplea por trial entre 0 y 1, y Optuna eligió 0,51. Así no mejora, aunque en Zulip el grupo de Targets había reportado una mejora.
+- **H6, variables rotas a NULL:**
+  - **Qué hace:** si una variable es 0 o NULL para todos los clientes de un mes, en ese mes se pone en NaN. También se ponen en NaN sus lags y deltas de los 2 meses siguientes, porque quedan contaminados.
+  - **Cuántas hay:** en 201910 hay 14 rotas, entre ellas mrentabilidad, mcomisiones, márgenes, descuentos de tarjeta y chomebanking_transacciones. En 201905 hay 9.
+  - **Cómo se implementó:** la función se llama `poner_rotas_en_nulo` y se activa con `rotas_a_nulo: true`.
+- **H7, Visa + Master:**
+  - **Qué agrega:** sumas de saldo, consumos, límite, pago, etc., ratios saldo/límite y pago/saldo, y el máximo de delinquency y status. Se calculan también sobre los lags.
+  - **Resultado:** empeora claramente.
+  - **Cómo se activa:** `fe_tarjetas: true`.
+- **H8, cambios relativos:**
+  - **Qué agrega:** `delta / (|v| + |lag|)` para cada variable, con lag 1 y 2. Son unas 300 columnas más.
+  - **Resultado:** empeora. Además, Optuna tarda casi 3 veces más.
+  - **Cómo se activa:** `fe_relativos: true`.
+
+## Avisos para leer esto con cuidado
+
+1. **H6 viola la regla del AUC.**
+   - **El número:** el AUC cae 0,0021, el doble del límite que habíamos fijado.
+   - **Por qué igual la dejé como base:** la ganancia, que es lo que se evalúa, sube 7M con las 5 semillas por encima, y la máxima supera incluso al baseline.
+   - **Si preferís respetar la regla:** la base vuelve a ser H4 y H7/H8 habría que correrlos sobre H4.
+   - **Actualización tras las réplicas:** el AUC de H4 solo cae 0,0024 al cambiar la semilla de Optuna, así que la caída de H6 no es significativa.
+2. **AUC y ganancia no van de la mano.**
+   - **Qué se ve:** el baseline sin pesos tiene el peor AUC (0,9222) y una de las mejores ganancias de zona (287,5). H4 tiene el mejor AUC y la peor ganancia.
+   - **Lectura posible:** recencia y undersampling ordenan mejor en general, pero no en el tope de la lista, que es lo que se cobra.
+   - **Implicancia:** decidir por AUC nos habría llevado a H4.
+3. **Ruido de Optuna.**
+   - **El riesgo:** cada experimento tiene una sola corrida de Optuna. En Zulip, el grupo de Sampling midió entre 2,4 y 4,7M de ruido entre corridas, lo cual es comparable a nuestro umbral de 2M.
+   - **Cómo se mide:** con las réplicas de abajo.
+4. **201910 ya no es test.** Al decidir cada paso mirando 201910, el número de la base ganadora es optimista.
+
+## Réplicas con otra semilla de Optuna (200003)
+
+| Experimento | Ganancia zona | Ganancia @4000 | Ganancia máx | AUC | Optuna (min) | Zona por semilla |
+|---|---|---|---|---|---|---|
+| H4 (semilla original) | 281,7 | 286,0 | 287,5 | 0,9245 | 26 | 282,3 / 283,9 / 281,7 / 281,6 / 281,1 |
+| H4 réplica | 279,3 | 280,5 | 283,1 | 0,9221 | 71 | 279,3 / 280,3 / 279,3 / 277,7 / 278,8 |
+| H6 (semilla original) | 288,7 | 288,2 | 293,9 | 0,9224 | 32 | 287,5 / 288,7 / 289,1 / 287,6 / 289,3 |
+| H6 réplica | 286,7 | 288,2 | 290,8 | 0,9219 | 58 | 287,1 / 286,6 / 286,7 / 284,4 / 287,0 |
+
+**Conclusión: la mejora de H6 es real.**
+- **Con la misma semilla de Optuna:** H6 le gana a H4 por **+7,0M** con la semilla original y por **+7,5M** con la réplica.
+- **Las 10 corridas de H6** superan a las 10 de H4.
+- **Ruido de Optuna:** cambiar solo la semilla del sampler movió la ganancia de zona 2,4M en H4 y 2,0M en H6. Es del orden del umbral de 2M, igual que lo reportado en Zulip.
+- **Implicancia para la regla:** una diferencia menor a ~3M con una sola corrida no se distingue del ruido. Por eso H5 (−0,5M) y H3 frente a H4 (+0,6M) son empates.
+- **AUC:** también se mueve con la semilla. H4 pasó de 0,9245 a 0,9221, una caída del tamaño de la que tuvo H6. Esto debilita el aviso 1: la caída de AUC de H6 está dentro del ruido.
+
+## Cambios de código (sin commitear)
+
+- **`baseline.ipynb`:**
+  - **Lectura:** lee los features como float32. Hizo falta porque con 4 meses en float64 se quedaba sin memoria.
+  - **Opciones nuevas:** se activan con claves del yaml que tienen un default, así que los configs viejos corren igual que antes:
+    - `undersampling`
+    - `pesos_optuna`
+    - `rotas_a_nulo`
+    - `fe_tarjetas`
+    - `fe_relativos`
+    - `semilla_optuna`
+  - **`resultado.json`:** ahora guarda también el config y los pesos de clase.
+- **`configs/`:** se agregaron los yaml de H4 a H8 y de las dos réplicas.
+- **`comparar.py`:** imprime la tabla de comparación y la decisión.
+- **`correr.sh`:** corre varios configs en secuencia. Ojo: siempre devuelve exit 0, así que para saber si una corrida falló hay que mirar la salida.
+
+## Próximos pasos sugeridos
+
+- **Peso de BAJA+3:** es lo que mejor le funcionó al grupo de Targets, con peso 0,75. Hay que construir la clase BAJA+3 en el dataset.
+- **Sacar variables con PSI alto entre train y 201910.** Lo propusieron en Zulip, pero nadie lo probó.
+- **Imputar missings con Ridge** (IterativeImputer + BayesianRidge). Es caro en tiempo.
+- **Más trials de Optuna.** Si las réplicas muestran mucho ruido, conviene subir los trials o promediar varias corridas antes de decidir diferencias chicas.
+
+---
+
+# Noche del 6 al 7/12: autoresearch (en curso)
+
+## Cambios de método
+
+- **Comparación apareada:** `comparar.py` ahora compara solo las semillas de test que tienen todos los experimentos. Así la diferencia entre dos experimentos no queda mezclada con la suerte de cada semilla.
+- **10 semillas de test:** desde H11, cada experimento usa 10 semillas de test (`semillas_test: 10`).
+- **Determinismo verificado:** volví a correr H6 y salieron exactamente los mismos hiperparámetros y las mismas 5 primeras semillas.
+- **Opciones nuevas del yaml:**
+  - `baja3`: suma la clase BAJA+3.
+  - `drift_psi`: saca las features con PSI alto.
+  - `trials`: cantidad de trials de Optuna.
+  - `semillas_test`: cantidad de semillas de test.
+  - `epic`: aplica la receta de la cátedra.
+
+## Semillerío: H6 con 30 semillas (`semillerio.py h6_semillas30`)
+
+| Semillas promediadas | Ensambles | Ganancia zona media | Desvío | AUC |
+|---|---|---|---|---|
+| 1 | 30 | 285,8 | 2,56 | 0,9219 |
+| 5 | 6 | 287,3 | 1,75 | 0,9227 |
+| 10 | 3 | 287,6 | 1,91 | 0,9228 |
+| 20 | 1 | 288,0 | — | 0,9229 |
+| 30 | 1 | 287,8 | — | 0,9229 |
+
+- **Cuánto rinde:** promediar semillas suma unos +2M. La mejora se satura entre 10 y 20 semillas.
+- **Desvío entre semillas:** un modelo solo tiene un desvío de 2,6M. Con 5 semillas, la mediana tiene un error de unos ±1,4M.
+- **Las 5 semillas originales tuvieron suerte:** con 30 semillas, la mediana de H6 es 286,4 y no 288,7. Es otra razón para comparar siempre con las mismas semillas.
+
+## Experimentos
+
+| Exp | Qué agrega | Delta zona apareado | Decisión |
+|---|---|---|---|
+| H9 | H6 + BAJA+3 positiva con peso de Optuna (eligió 0,91). El último mes de train no se marca, porque su BAJA+3 todavía no se conoce | +1,1M (5 semillas) | dudoso: se repite con 10 semillas |
+| H10 | H6 sin las 104 features con PSI > 0,2 entre el reentreno y 201910 | −2,8M (AUC +0,0014) | ❌ |
+| H9 con 10 semillas | igual que H9 | **+2,4M** apareado: 9 de 10 semillas mejoran y el AUC sube 0,0006. Con un ensamble de 10 semillas da 290,0 contra 287,6 | ✅ **nueva base** |
+| H2b (rama H2) | los 6 meses de H2 con la receta de H6 | −1,0M contra H6 | ❌ pero la rama sigue: H2c = H2b + BAJA+3 |
+| H11 Epic | H9 con la receta Epic de la cátedra: semillerío de 32 modelos chiquitos dentro de Optuna, que maximiza la ganancia (lr 0,22, hessian 51) | −2,8M (AUC **+0,0024**, el mejor AUC de todos; Optuna tarda 23 min) | ❌ |
+| H12 | H9 + peso de BAJA+1 elegido por Optuna (B+1 0,92, B+3 0,59) | −1,5M (con ensamble de 10 semillas da +1,1M) | ❌ |
+| H13 | H9 con undersampling del 5% | −1,3M (Optuna tarda 20 min) | ❌ |
+| **H2c** (rama H2) | los 6 meses + receta de H6 + BAJA+3 (B+3 0,82) | **+2,6M** contra H9, AUC +0,0010. Con ensamble de 10 semillas: **294,4** | ✅ **nueva base** |
+| H2c réplica | H2c con otra semilla de Optuna (200003) | +0,1M contra H2c, y +2,75M contra H9 | ✅ **la mejora de H2c es robusta** |
+| H14 | H2c sin recencia | +1,0M, AUC +0,0005. Con ensamble de 10 semillas da **295,4**, el mejor | empate: queda H2c por la regla, pero es candidata |
+| H15 | H2c con undersampling del 20% | −2,5M, AUC −0,0027, Optuna tarda 146 min | ❌ el 10% es el punto justo (el 5% y el 20% pierden) |
+
+## Resumen de la noche
+
+Camino ganador: **H6 → H9 (+ BAJA+3) → H2c (6 meses + BAJA+3)**.
+
+| | H6 | H9 | H2c |
+|---|---|---|---|
+| Ganancia de zona, 10 semillas apareadas | 287,4 | 289,9 | 292,5 |
+| Ensamble de 10 semillas | 287,6 | 290,0 | 294,4 |
+| Ganancia máxima | 293,2 | 295,6 | 298,3 |
+
+- **Mejora total:** H2c le gana +5,1M a H6, con 10 semillas apareadas.
+- **Contra el baseline original:** son unos +5–7M.
+
+**Lo que no funcionó:**
+- Peso de BAJA+1, que se probó dos veces.
+- Features de tarjetas y cambios relativos.
+- Sacar features por PSI.
+- Undersampling del 5%.
+- Receta Epic.
+
+**Lecciones para Competencia 02:**
+- BAJA+3 con un peso de ~0,8 suma. En el último mes de train no se puede marcar, porque su BAJA+3 todavía no se conoce.
+- Más historia (6 meses) suma cuando va junto con BAJA+3.
+- El semillerío de 10 a 20 semillas suma unos 2M.
+- Hay que comparar con las mismas semillas: el ruido de una semilla sola es de unos 2,5M.
+
+## Tiempos de reentreno de los candidatos (7/12)
+
+Medido con `medir_reentreno.py --semillas 3`, en esta PC con 16 hilos. Son solo tiempos de reentreno: los hiperparámetros quedan fijos y no se corre Optuna. "Dataset" es la lectura, las transformaciones y el binning, y se paga una vez por mes.
+
+| Candidato | Filas | Árboles × hojas | Dataset | Por semilla | 10 semillas | 20 semillas | Ganancia zona (mediana / ensamble de 10) |
+|---|---|---|---|---|---|---|---|
+| H2c (6 meses) | 86.547 | 261 × 126 | 0,48 min | 1,23 min | 12,8 min | 25,1 min | 292,5 / 294,4 |
+| H9 (4 meses) | 57.936 | 599 × 70 | 0,24 min | 0,58 min | 6,0 min | 11,8 min | 289,9 / 290,0 |
+| H13 (H9 con undersampling 5%) | 32.516 | 744 × 115 | 0,21 min | 0,36 min | 3,8 min | 7,4 min | 288,6 / 289,9 |
+| H11 Epic (cada semilla = 32 modelos) | 57.936 | 32 × 32 | 0,20 min | 0,53 min | 5,5 min | — | 287,0 / 287,0 |
+
+## Decisión para Competencia 02 (7/12)
+
+- **Campeón:** H2c con un ensamble de 10 semillas: las probabilidades se promedian. Usa 6 meses, recencia, undersampling del 10%, variables rotas a NULL y BAJA+3 con peso de Optuna (~0,8). Reentrenarlo tarda unos 12,8 min.
+- **Retador:** H9 con un ensamble de 10 semillas. Es la misma receta con 4 meses, y reentrenarlo tarda unos 6 min.
+- **Regla:**
+  - Cada mes, cuando se conoce la clase de M-2, se compara la ganancia real que tuvieron en M-2 las predicciones guardadas de cada modelo.
+  - El retador pasa a predecir M solo si le gana al campeón por más del 4%.
+  - El retador tiene que predecir todos los meses en paralelo, aunque no se use.
+- **Presupuesto:** reentrenar los dos lleva unos 19 min por mes en esta PC. Escala con la cantidad de filas.
+- **Mezclar campeón y retador no conviene.** En 201910, promediando los ensambles de 10 semillas:
+
+  | Modelo | Ganancia zona | Ganancia máx | AUC |
+  |---|---|---|---|
+  | H2c | 294,4 | 298,9 | 0,9246 |
+  | H9 | 290,0 | 296,0 | 0,9231 |
+  | H2c + H9, promedio de probabilidades | 293,6 | 298,2 | 0,9244 |
+  | H2c + H9, promedio de rankings | 292,8 | 298,9 | 0,9244 |
+
+  La mezcla rinde menos que H2c solo.

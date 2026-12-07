@@ -1,0 +1,8 @@
+nombre: h10_drift_psi
+pregunta: H10 = H6 sin las features con PSI > 0.2 entre los meses de reentreno y 201910 (idea sin probar de Zulip). Solo usa las features de 201910, no su clase.
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+drift_psi: 0.2

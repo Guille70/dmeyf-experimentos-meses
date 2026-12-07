@@ -1,0 +1,10 @@
+nombre: h14_sin_recencia
+pregunta: "H14 = H2c sin recencia: con 6 meses, k/n le da peso 1/6 a 201901. H2 original no usaba recencia."
+meses_train: [201901, 201902, 201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: false
+undersampling: 0.1
+rotas_a_nulo: true
+baja3: true
+semillas_test: 10
+pesos_optuna: [BAJA+3]

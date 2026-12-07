@@ -1,0 +1,6 @@
+nombre: h4_undersampling
+pregunta: H4 = H3 + undersampling. Con todas las bajas y el 10% de CONTINUA (peso 10) la ganancia no baja y la optimizacion es mucho mas rapida.
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1

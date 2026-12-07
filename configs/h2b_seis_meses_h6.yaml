@@ -1,0 +1,8 @@
+nombre: h2b_seis_meses_h6
+pregunta: Rama H2. Los 6 meses de H2 con la receta de H6 (recencia, undersampling 10% y variables rotas a NULL). H2 sola dio 285.4 contra 287.5 del baseline.
+meses_train: [201901, 201902, 201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+semillas_test: 10

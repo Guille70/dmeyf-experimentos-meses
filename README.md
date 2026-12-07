@@ -41,6 +41,11 @@ resultados/                (no versionado) una carpeta por corrida + resumen.csv
    ```
    Cada corrida escribe `resultados/<fecha>_<hora>_<nombre>/` con el config, los trials, la importancia de variables, `resultado.json` y `predicciones_test.parquet` (una probabilidad por semilla), y agrega una fila a `resultados/resumen.csv`.
 4. **Comparar:** en `curva_ganancia.ipynb` poner los experimentos a comparar en `EXPERIMENTOS` (nombre del yaml → etiqueta y color).
+5. **Experimentos en fila y comparación desde la consola:**
+   - `sh correr.sh h6_rotas_a_nulo h9_baja3` corre varios yaml uno detrás del otro. Siempre devuelve exit 0, así que para saber si una corrida falló hay que mirar la salida.
+   - `python comparar.py <base> <otros...>` compara con la regla de los incrementales (+2M de ganancia de zona sin perder más de 0,001 de AUC), usando solo las semillas de test que tienen todos.
+   - `python semillerio.py <nombre>` mide cuánto rinde promediar 1, 5, 10, 20 y 30 semillas.
+   - El detalle de los experimentos incrementales está en `REPORTE_incrementales.md`.
 
 ## Agregar una hipótesis
 
@@ -53,6 +58,19 @@ meses_train: [201903, 201904, 201905, 201906]
 mes_validacion: 201908
 recencia: false      # true: el mes k de n pesa k/n en el entrenamiento
 ```
+
+Opciones del yaml que se pueden sumar. Todas tienen un default que deja el experimento igual que antes:
+
+| Clave | Qué hace |
+|---|---|
+| `undersampling: 0.1` | Deja todas las bajas y el 10% de CONTINUA, que pasan a pesar 1/0,1 |
+| `rotas_a_nulo: true` | Pone en NULL las variables que valen 0 para todos los clientes de un mes, junto con sus lags y deltas |
+| `baja3: true` | Suma BAJA+3 como positiva. No se marca en el último mes de train, porque ahí todavía no se conoce |
+| `pesos_optuna: [BAJA+3]` | Optuna elige el peso de esas clases, entre 0 y 1 |
+| `fe_tarjetas`, `fe_relativos` | Features de Visa+Master y cambios relativos |
+| `drift_psi: 0.2` | Saca las features con PSI mayor a 0,2 entre el reentreno y el mes de test |
+| `epic: {semillerio: 32, maldicion: 3}` | Receta Epic de la cátedra: semillerío de modelos chiquitos dentro de Optuna |
+| `trials`, `semillas_test`, `semilla_optuna` | Trials de Optuna, semillas de test y semilla del sampler |
 
 El último mes de train tiene que estar a 2 meses de validación, y validación + 2 no puede pasar de 201910 (el último mes de 2019 con clase completa). El notebook lo verifica con asserts.
 

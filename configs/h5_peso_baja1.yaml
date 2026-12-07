@@ -1,0 +1,7 @@
+nombre: h5_peso_baja1
+pregunta: H5 = H4 + peso de BAJA+1 optimizado por Optuna (0 a 1). Darle menos peso a BAJA+1 que a BAJA+2 reduce el ruido y sube la ganancia (grupos targets y autoresearch).
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+pesos_optuna: [BAJA+1]

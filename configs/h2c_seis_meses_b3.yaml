@@ -1,0 +1,10 @@
+nombre: h2c_seis_meses_b3
+pregunta: "Rama H2. H2b + BAJA+3 con peso de Optuna (lo que hizo ganar a H9 en la rama de 4 meses)."
+meses_train: [201901, 201902, 201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+baja3: true
+semillas_test: 10
+pesos_optuna: [BAJA+3]

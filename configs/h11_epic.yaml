@@ -1,0 +1,12 @@
+nombre: h11_epic
+pregunta: "H11 = H9 con la receta Epic de la catedra (wf-epic 2026): semillerio de 32 modelos de 32 arboles y 32 hojas dentro de Optuna, que maximiza la ganancia suavizada en validacion, con maldicion del ganador 3. Cada semilla de test es un semillerio de 32."
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+baja3: true
+semillas_test: 10
+pesos_optuna: [BAJA+3]
+epic: {semillerio: 32, maldicion: 3}
+trials: 30

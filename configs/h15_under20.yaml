@@ -1,0 +1,10 @@
+nombre: h15_under20
+pregunta: "H15 = H2c con undersampling 20%: el 5% perdio 1.3M en H13, ver si mas CONTINUA suma."
+meses_train: [201901, 201902, 201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.2
+rotas_a_nulo: true
+baja3: true
+semillas_test: 10
+pesos_optuna: [BAJA+3]

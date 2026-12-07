@@ -1,0 +1,10 @@
+nombre: h9_baja3
+pregunta: H9 = H6 + BAJA+3 como positiva con peso elegido por Optuna (grupo Targets, mejor 0.75). El ultimo mes de train no se marca porque su BAJA+3 no se conoce todavia.
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+baja3: true
+pesos_optuna: [BAJA+3]
+semillas_test: 10

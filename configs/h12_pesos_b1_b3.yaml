@@ -1,0 +1,10 @@
+nombre: h12_pesos_b1_b3
+pregunta: "H12 = H9 + peso de BAJA+1 tambien elegido por Optuna (grupo Targets: B+1 0.95 y B+3 0.75 juntos)."
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+baja3: true
+semillas_test: 10
+pesos_optuna: [BAJA+1, BAJA+3]

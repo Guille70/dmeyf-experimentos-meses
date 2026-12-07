@@ -1,0 +1,10 @@
+nombre: h13_under05
+pregunta: "H13 = H9 con undersampling 5% en vez de 10%: mas rapido; ver si pierde ganancia."
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.05
+rotas_a_nulo: true
+baja3: true
+semillas_test: 10
+pesos_optuna: [BAJA+3]

@@ -1,0 +1,8 @@
+nombre: h8_relativos
+pregunta: H8 = H6 + cambios relativos contra 1 y 2 meses atras, delta / (|actual| + |lag|). Normalizar la variacion por el tamano de los valores dimensiona mejor los cambios que el delta en pesos (grupo Features Historicos).
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+fe_relativos: true

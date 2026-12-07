@@ -1,0 +1,8 @@
+nombre: h6_semillas30
+pregunta: H6 reentrenado con 30 semillas para medir el semillerio (ensambles de 1, 5, 10, 20 y 30 semillas). Mismo Optuna que H6.
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+semillas_test: 30
