@@ -199,3 +199,28 @@ Medido con `medir_reentreno.py --semillas 3`, en esta PC con 16 hilos. Son solo 
   | H2c + H9, promedio de rankings | 292,8 | 298,9 | 0,9244 |
 
   La mezcla rinde menos que H2c solo.
+
+## H16: imputación con Ridge e indicadores de ausencia (7/12)
+
+**Por qué:** el grupo Missings midió +5,2M por semilla al imputar con Ridge iterativo frente a dejar los NaN (p Holm ≈ 1e-4), y su ensamble pasó de 287 a 297. Lo probamos sobre H9, porque reentrena rápido.
+
+**Implementación (`imputar:` en el yaml):**
+- `ridge`: `IterativeImputer(BayesianRidge, n_nearest_features=20, max_iter=5, add_indicator=True)`, más un indicador `<var>_na` por cada variable con NULL.
+- `indicadores`: deja los NULL y solo agrega los indicadores.
+- El imputador se ajusta con el train y se aplica igual a validación y test.
+- Los datos se estandarizan y se acotan al rango visto en train. Sin eso, BayesianRidge se desborda con montos de hasta ~1e8 y devuelve NaN.
+- El ajuste tarda ~3,5 min sobre 57k filas.
+
+**Resultados** (10 semillas pareadas, test 201910):
+
+| Experimento | Ganancia zona | Δ zona | AUC | Δ AUC | Ensamble 10: zona / máx / AUC | Decisión |
+|---|---|---|---|---|---|---|
+| H9 (base) | 289,9 | — | 0,9226 | — | 290,0 / 296,0 / 0,9231 | base |
+| H16b: solo indicadores | 289,4 | −0,4 | 0,9224 | −0,0002 | — | se descarta |
+| H16a: Ridge + indicadores | 282,6 | **−7,2** | 0,9231 | +0,0005 | 284,3 / 294,9 / 0,9239 | se descarta |
+
+**Lectura:**
+- **Ridge sube un poco el AUC pero baja la ganancia en 7M**, y pierde en las 10 semillas. Mejora el orden en la zona media, pero empeora justo arriba del corte, que es donde se gana. El mejor corte pasa de ~3.700 a ~4.300.
+- **Hipótesis 1, NaN estructurales:** muchos NULL son estructurales. Por ejemplo, `Visa_Finiciomora` es NULL cuando el cliente no tiene mora o no tiene tarjeta. Ridge les inventa un valor, y los indicadores casi no se usan: aportan el 0,5% del gain y ninguno está en el top 50. Con `feature_fraction` 0,30 el indicador rara vez cae en el mismo árbol que su variable, así que se pierde el "no tiene".
+- **Hipótesis 2, base distinta:** la base del grupo no es la nuestra. Nosotros ya tenemos variables rotas a NULL, BAJA+3 y undersampling. Lo que a ellos les sumó puede estar cubierto, o chocar con eso.
+- **Conclusión:** queda fuera de H2c y H9. Si se retoma, conviene imputar solo las variables rotas, donde el NULL sí es un dato que no vino, y dejar los NULL estructurales para LightGBM.

@@ -1,0 +1,11 @@
+nombre: h16b_solo_na
+pregunta: "H16b = H9 + solo los indicadores de ausencia, dejando los NULL para LightGBM. Separa cuanto aporta el indicador y cuanto la imputacion de H16a."
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+baja3: true
+pesos_optuna: [BAJA+3]
+semillas_test: 10
+imputar: indicadores

@@ -1,0 +1,11 @@
+nombre: h16a_ridge_na
+pregunta: "H16a = H9 + imputar missings con Ridge iterativo (BayesianRidge, 20 vecinas, 5 iteraciones) mas un indicador de ausencia por variable con NULL (grupo Missings: +5.2M frente a NaN). Ajustado solo con el train."
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+baja3: true
+pesos_optuna: [BAJA+3]
+semillas_test: 10
+imputar: ridge
