@@ -18,23 +18,23 @@ num_threads: 10                       # fijo (oficina, 10 por precaución): con 
 
 # ------------------------------------------------------------------------ optuna
 trials: 50
-semillas_por_fold: 3                  # cada una con su muestra de CONTINUA
+semillas_por_fold: 1                  # cada una con su muestra de CONTINUA
 num_leaves: [8, 256]
 learning_rate: [0.01, 0.3]            # escala log
 min_data_in_leaf: [20, 5000]          # escala log
 feature_fraction: [0.1, 1.0]
 bagging_fraction: [0.3, 1.0]
 bagging_freq: 1
-num_iterations_max: 5000              # techo; el corte lo pone el early stopping
+num_iterations_max: 2000              # techo; el corte lo pone el early stopping
 early_stopping_rounds: 100
 
 # -------------------------------------------------------------------- candidatos
 candidatos_min: 5
-candidatos_max: 10
+candidatos_max: 5
 desvios_tolerancia: 1                 # AUC medio >= mejor - 1 desvio
 
 # -------------------------------------------------------------------------- test
-semillas_test: 20                     # cada una con su muestra de CONTINUA
+semillas_test: 10                     # cada una con su muestra de CONTINUA
 
 # ------------------------------------------------ ganancia y publico/privado
 zona_ganancia: [2000, 7000, 500]      # puntaje = promedio de la zona, cortes cada 500
