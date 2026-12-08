@@ -1,0 +1,12 @@
+nombre: h17a_siete_meses
+pregunta: "H2c reentrenado con 7 meses (201902-201908), mismos hiperparametros. 201902 no tiene lag 2."
+meses_train: [201901, 201902, 201903, 201904, 201905, 201906]
+mes_validacion: 201908
+meses_retrain: [201902, 201903, 201904, 201905, 201906, 201907, 201908]
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+baja3: true
+semillas_test: 10
+hiperparametros: {num_leaves: 126, learning_rate: 0.02520337259601186, min_data_in_leaf: 376, feature_fraction: 0.7581327907193326, bagging_fraction: 0.9123127545801368, num_iterations: 261}
+pesos_clase: {BAJA+3: 0.8158505151677845}

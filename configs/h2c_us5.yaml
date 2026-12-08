@@ -1,0 +1,13 @@
+nombre: h2c_us5
+pregunta: "h2c_fijo con otra muestra del 10% de CONTINUA (semilla_undersampling 200005). Mide el ruido del undersampling."
+meses_train: [201901, 201902, 201903, 201904, 201905, 201906]
+mes_validacion: 201908
+meses_retrain: [201903, 201904, 201905, 201906, 201907, 201908]
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+baja3: true
+semillas_test: 10
+hiperparametros: {num_leaves: 126, learning_rate: 0.02520337259601186, min_data_in_leaf: 376, feature_fraction: 0.7581327907193326, bagging_fraction: 0.9123127545801368, num_iterations: 261}
+pesos_clase: {BAJA+3: 0.8158505151677845}
+semilla_undersampling: 200005

@@ -2,6 +2,8 @@
 
 Plantilla para comparar **qué meses usar para entrenar** un LightGBM de churn bancario. Cada experimento es un yaml con una receta de meses; un único notebook la optimiza con Optuna, la reentrena con varias semillas y la mide en un mes de test fijo, así todos los experimentos se comparan contra la misma vara.
 
+**Modelos para producción (Competencia 02):** ver [MODELOS_PRODUCCION.md](MODELOS_PRODUCCION.md).
+
 ## Diseño
 
 Cada receta se aplica dos veces, con la ventana corrida dos meses:
@@ -71,6 +73,11 @@ Opciones del yaml que se pueden sumar. Todas tienen un default que deja el exper
 | `drift_psi: 0.2` | Saca las features con PSI mayor a 0,2 entre el reentreno y el mes de test |
 | `epic: {semillerio: 32, maldicion: 3}` | Receta Epic de la cátedra: semillerío de modelos chiquitos dentro de Optuna |
 | `trials`, `semillas_test`, `semilla_optuna` | Trials de Optuna, semillas de test y semilla del sampler |
+| `imputar: ridge` o `imputar: indicadores` | Ridge iterativo más indicadores de ausencia, o solo los indicadores. Se ajusta con el train |
+| `meses_retrain: [...]` | Pisa la ventana de reentreno, que por defecto es la de train corrida 2 meses |
+| `hiperparametros: {...}` y `pesos_clase: {...}` | Hiperparámetros fijos: no corre Optuna |
+| `semilla_undersampling: N` | Semilla del sorteo de CONTINUA. Por defecto, la de siempre |
+| `undersampling_por_semilla: true` | Cada semilla del ensamble entrena con su propia muestra de CONTINUA |
 
 El último mes de train tiene que estar a 2 meses de validación, y validación + 2 no puede pasar de 201910 (el último mes de 2019 con clase completa). El notebook lo verifica con asserts.
 

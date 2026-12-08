@@ -1,0 +1,12 @@
+nombre: h9_us_semilla
+pregunta: "h9_fijo con una muestra de CONTINUA distinta por semilla del ensamble (undersampling_por_semilla)."
+meses_train: [201903, 201904, 201905, 201906]
+mes_validacion: 201908
+recencia: true
+undersampling: 0.1
+rotas_a_nulo: true
+baja3: true
+semillas_test: 10
+hiperparametros: {num_leaves: 70, learning_rate: 0.010849128286090911, min_data_in_leaf: 185, feature_fraction: 0.4235928022637684, bagging_fraction: 0.8885046244983263, num_iterations: 599}
+pesos_clase: {BAJA+3: 0.9131583744378526}
+undersampling_por_semilla: true
