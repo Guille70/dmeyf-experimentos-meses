@@ -1,0 +1,20 @@
+# Entorno de las pruebas de gtoyos/: el del pipeline (dmeyf-cp02) + optuna y nbconvert.
+# Mismas versiones que el pipeline: LightGBM depende del build, así que solo de conda-forge.
+#   conda env create -f gtoyos/environment.yml
+#   conda activate gtoyos
+name: gtoyos
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10.19
+  - pandas=2.3.3
+  - numpy=2.2.5
+  - lightgbm=4.7.0
+  - scikit-learn=1.7.2
+  - pyarrow=21.0.0
+  - duckdb=1.5.5
+  - pyyaml=6.0.3
+  - matplotlib=3.10.9
+  - optuna
+  - nbconvert
+  - ipykernel

@@ -1,0 +1,43 @@
+# Prueba 1: candidatos de Optuna elegidos por ganancia con publico/privado.
+# Una prueba = un yaml. Sus resultados van a resultados/<nombre>/.
+nombre: p01_Guishe
+pregunta: Elegir entre los mejores trials de Optuna por ganancia (publico/privado) y no solo por AUC.
+
+# ------------------------------------------------------------------------- datos
+dataset: ../data/competencia_02_lags.parquet
+rotas_a_nulo: true                    # criterio del pipeline (validar._chequear_variables)
+
+# ------------------------------------------------------------------------ receta
+meses_train: 6
+folds_validacion: [201908, 201909]    # cada uno con los 6 meses que terminan 2 meses antes
+mes_test: 201910                      # reentreno con los 6 meses que terminan en 201908
+recencia: true                        # el mes k de 6 pesa k/6
+positivas_train: [BAJA+1, BAJA+2]     # se mide (AUC y ganancia) solo con BAJA+2
+undersampling: 0.1                    # todas las bajas y el 10% de CONTINUA
+num_threads: 16                       # fijo: con otros hilos los árboles pueden cambiar
+
+# ------------------------------------------------------------------------ optuna
+trials: 50
+semillas_por_fold: 3                  # cada una con su muestra de CONTINUA
+num_leaves: [8, 256]
+learning_rate: [0.01, 0.3]            # escala log
+min_data_in_leaf: [20, 5000]          # escala log
+feature_fraction: [0.1, 1.0]
+bagging_fraction: [0.3, 1.0]
+bagging_freq: 1
+num_iterations_max: 5000              # techo; el corte lo pone el early stopping
+early_stopping_rounds: 100
+
+# -------------------------------------------------------------------- candidatos
+candidatos_min: 5
+candidatos_max: 10
+desvios_tolerancia: 1                 # AUC medio >= mejor - 1 desvio
+
+# -------------------------------------------------------------------------- test
+semillas_test: 20                     # cada una con su muestra de CONTINUA
+
+# ------------------------------------------------ ganancia y publico/privado
+zona_ganancia: [2000, 7000, 500]      # puntaje = promedio de la zona, cortes cada 500
+cortes_boxplot: [2000, 8000, 500]
+sorteos: 100
+fraccion_publico: 0.25
