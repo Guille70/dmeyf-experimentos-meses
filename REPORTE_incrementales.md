@@ -297,3 +297,19 @@ En el ensamble de 10, la semilla i usa su propia muestra del 10% de CONTINUA, co
 - **H2c:** con una muestra por semilla iguala a la muestra afortunada (294,4), cuando con una muestra típica daba ~291,2. Además sube la ganancia máxima.
 - **H9:** sube +4,8M (290,0 → 294,8) y **queda empatado con H2c**, con la mitad del costo.
 - **Recomendación para el pipeline:** usar `undersampling_por_semilla` en los dos modelos. Con esto, la ventaja de H2c sobre H9 desaparece en 201910.
+
+## Contraste con 2020 en el pipeline (8/12)
+
+El pipeline corrió los seis meses de 2020 con H2c-US y H9-US, y los comparó con la corrida anterior, que usaba los modelos A y B previos a estos experimentos.
+
+**Resultado:**
+- **Los modelos nuevos no son peores.** Con el N elegido en cada mes, la ganancia total de 201911 a 202004 es prácticamente igual: H2c-US 1370,6M contra 1374,2M del A anterior, y H9-US 1359,4M contra 1359,2M del B anterior.
+- **El AUC es algo mejor** en 4 de 6 meses para H2c-US y en 5 de 6 para H9-US.
+- **La mejora de 201910 (+5–7M) no aparece en 2020.**
+
+**Por qué:**
+- **El diseño de cada experimento está bien.** Optuna valida en 201908 y el test reentrena con 201905–201908 y mide en 201910.
+- **El problema es dónde se decidió.** Cada paso se decidió mirando 201910. Con unas quince variantes comparadas contra el mismo mes, un umbral de 2M y un ruido de 2 a 5M entre corridas, algunas "mejoras" son variantes a las que les tocó un buen 201910.
+- **Por eso el número del ganador en 201910 es optimista.** Es el aviso del punto 4 de arriba: 201910 dejó de ser test.
+
+**Lección para la próxima:** decidir cada paso en un mes y guardar otro sin mirar para confirmar una sola vez al final. Por ejemplo, decidir en 201909 y confirmar en 201910.
