@@ -14,7 +14,7 @@ mes_test: 201910                      # reentreno con los 6 meses que terminan e
 recencia: true                        # el mes k de 6 pesa k/6
 positivas_train: [BAJA+1, BAJA+2]     # se mide (AUC y ganancia) solo con BAJA+2
 undersampling: 0.1                    # todas las bajas y el 10% de CONTINUA
-num_threads: 16                       # fijo: con otros hilos los árboles pueden cambiar
+num_threads: 10                       # fijo (oficina, 10 por precaución): con otros hilos los árboles cambian
 
 # ------------------------------------------------------------------------ optuna
 trials: 50
